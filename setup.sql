@@ -29,8 +29,13 @@ create policy "clients see own record" on public.clients
   for select to authenticated
   using (user_id = auth.uid());
 
--- Release 1.4: client businesses split out from user accounts
 drop policy if exists "clients see own documents" on public.documents;
 create policy "clients see own documents" on public.documents
   for select to authenticated
-  using (client_id = auth.uid());
+  using (
+    exists (
+      select 1 from public.clients c
+      where c.id = documents.client_id
+        and c.user_id = auth.uid()
+    )
+  );
